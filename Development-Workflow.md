@@ -201,81 +201,9 @@ git push origin :feature-[descriptor]
 ```
 
 ## Hotfix branches
-_**NOTE:** The release manager will need to be consulted when creating and merging hotfix branch. These branches should be used sparingly._
+_**NOTE:** The release manager will need to be consulted when creating and cherry picking a hotfix branch. This process circumvents the standard workflow and can introduce deltas in the code between branches if not done with care. As a result, this process should be used sparingly._
 
-Hotfix branches are required when a production bug needs to be squashed before the next production release (ie, before the next time development is merged up into master). Assuming progress on the master branch halts while the hotfix is in progress, the process for creating, developing, merging, and deleting a hotfix branch follows.
-
-### Step 1 - Update Local Master Branch
-Switch to master branch and ensure it is up to date
-```
-git fetch --all --prune
-git checkout master
-git rebase –p origin/master (if origin/master is ahead of master)
-```
-or
-```
-git gup master
-```
-
-### Step 2 - Create hotfix branch
-```
-git checkout -b hotfix-[descriptor]
-```
-or
-```
-git cob hotfix-[descriptor]
-```
-
-### Step 3 - Commit code as needed
-```
-git commit –a –m “your commit message” 
-```
-
-### Step 4 - Push branch to remote repo only if needed
-```
-git push -u origin hotfix-[descriptor]
-```
-### Step 5 - Deploy for testing
-Deploy branch to the appropriate server for testing. Use production server only when bug cannot be otherwise reproduced or the bug is critical. On development/production server:
-```
-git fetch --all --prune
-git checkout hotfix-[descriptor]
-```
-### Step 6 - Keep Feature Branch Updated with Master
-For the sake of brevity and DRYness, see step 4 for “feature branches” above, replacing “dev” with “master”. A hotfix branch should not be a long running branch, and as such this step should not be necessary in most scenarios.
- 
-### Step 7 - Deploy Hotfix to Master
-Once you are satisfied with the fix, you will need to ensure it is up to date with the latest version of master, and merge it into master and development.
-```
-git fetch --all --prune
-git checkout master
-git rebase -p origin/master
-git checkout feature-[descriptor]
-git rebase -p master
-git checkout master
-git merge --no-ff feature-[descriptor]
-git checkout dev
-git rebase -p origin/dev
-git merge --no-ff feature-[descriptor]
-git push
-```
-or
-```
-git gup feature-[descriptor] master
-git mnf feature-[descriptor] master
-git gup dev
-git mnf feature-[descriptor] dev
-git push
-```
-### Step 8 - Remove the hotfix branch
-#### Step 8a - Local
-```
-git branch –d feature-[descriptor] #this command deletes the branch locally
-```
-#### Step 8b - Remote (if pushed to remote)
-```
-git push origin :feature-[descriptor] #and this deletes it from the remote repo
-```
+Hotfix branches are simply feature branches that are squash-picked directly to the production branch. This may be necessary when features are staged on development, test, or both, but a production bug warrants a fix before those features can be approved for deployment. The process follows that of any other feature branch in terms of branching and merging, however all of the branch's commits are squash-picked to prod with a commit message of "HOTFIX: feature-[descriptor]". In cases where the same areas of code have been touched by other feature branches that have yet to be deployed on dev or test, the code may need to developed directly against prod (WITHOUT deploying each commit) and cherry picked down to dev where any conflicts or incompatibilities may be addressed. The same may need to be done on test when features are staged but not yet deployed to production. It is of the utmost importance to ensure that, once the hotfix feature branch has been merged to test and test to production, all 3 branches' code is *identical*. After a hotfix, any merge from a lower branch to a higher branch should be diffed against the lower branch's ultimate commit and the higher branch's resultant merge commit. If differences are found, the merge should be reverted and the hotfix modified to eliminate the differences. Otherwise future issues may arise. [[TODO: clarify and elaborate on the hotfix process]]
 
 # Tips
 1. Configure Git to use the `rerere` command when resolving conflicts. This can prevent you from having to manually resolve the same conflict over and over again. Run `git config --global rerere.enabled true` to set this, or in your global .gitconfig like so:
