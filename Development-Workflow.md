@@ -69,7 +69,7 @@ Branches for bug fixes in production. Should be a last resort. Give preference t
 
 |||
 |:--|:--|
-| Branches from | master | 
+| Branches from | dev (see "Hotfix branches" section later in this document)  | 
 | Allowed branches | N/A |
 | Must merge into | master / possibly test+dev |
 | Naming convention | IssueID |
