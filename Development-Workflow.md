@@ -91,22 +91,23 @@ Feature branches are where all development should take place, and should be name
 ### Step 1 - Get the latest updates
 Ensure you are on the development branch and that it is up to date with the remote repository. 
 ```
+git gup dev
+```
+which expands to the following:
+```
 git fetch --all --prune
 git checkout dev
 git rebase –p origin/dev
 ```
-or
-```
-git gup dev
-```
+
 ### Step 2 - Create your new feature branch
 Create a new branch based on the development branch with a descriptive name that follows the naming convention from above.
 ```
-git checkout -b feature-[descriptor]
-```
-or
-```
 git cob feature-[descriptor]
+```
+which expands to the following:
+```
+git checkout -b feature-[descriptor]
 ```
 ### Step 3 - Make updates and Commit
 Commit code to your feature branch as needed during development.
@@ -129,18 +130,23 @@ If you are collaborating with multiple developers on a feature branch and you ha
 #### Step 4a - Update Local Only Feature Branch
 If you have not pushed your feature branch to the remote repository, to integrate new work from development into your feature branch, fetch changes from the remote repository and rebase your feature branch on top of development.
 ```
+git gup feature-[descriptor] dev
+```
+which expands to the following:
+```
 git fetch --all --prune
 git checkout dev
 git rebase -p origin/dev
 git checkout feature-[descriptor]
 git rebase -p dev
 ```
-or
-```
-git gup feature-[descriptor] dev
-```
+
 #### Step 4b - Feature Owner - Remote Branch Update
 If you have pushed your feature branch to the remote repository and you are the feature branch owner, to integrate new work from development into the feature branch that has collaborators on the remote, fetch changes from the remote repository, rebase development on top of its respective remote, rebase the feature branch on top its respective remote, and finally rebase the feature branch onto development.  Only the owner of the feature branch should rebase it onto development.
+```
+git gup --update-both feature-[descriptor] dev
+```
+which expands to the following:
 ```
 git fetch --all --prune
 git checkout dev
@@ -148,10 +154,6 @@ git rebase -p origin/dev
 git checkout feature-[descriptor]
 git rebase -p origin/feature-[descriptor]
 git rebase -p dev
-```
-or
-```
-git gup --update-both feature-[descriptor] dev
 ```
 **IMPORTANT:** If you have pushed your feature branch to the remote repository, you will have to force the push of the rebased feature branch to the remote. ***This is the only circumstance where you will use the “--force” flag when pushing a branch. Never force pushes to the development branch, or any of the other main branches.***
 ```
@@ -160,13 +162,13 @@ git push --force origin feature-[descriptor]
 #### Step 4c - Feature Collaborator - Remote Branch Update
 For the collaborators of a feature branch that has been pushed to the remote repository, to integrate new work on the feature branch, fetch changes from the remote repository and rebase the feature branch on top of the remote.
 ```
+git gup feature-[descriptor]
+```
+which expands to the following:
+```
 git fetch --all --prune
 git checkout feature-[descriptor]
 git rebase -p origin/feature-[descriptor]
-```
-or
-```
-git gup feature-[descriptor]
 ```
 To push the new changes to the feature branch, use the following command:
 ```
@@ -175,6 +177,12 @@ git push origin feature-[descriptor]
 ### Step 5 - Update dev
 Once you are satisfied with the quality of the code for the new feature, you will need to update the development branch with the latest code changes, rebase your feature branch on top of the HEAD of development, merge it into development, and push to the remote repository. 
 ```
+git gup feature-[descriptor] dev
+git mnf feature-[descriptor] dev
+git push
+```
+which expands to the following:
+```
 git fetch --all --prune
 git checkout dev
 git rebase -p origin/dev
@@ -182,12 +190,6 @@ git checkout feature-[descriptor]
 git rebase -p dev
 git checkout dev
 git merge --no-ff feature-[descriptor]
-git push
-```
-or
-```
-git gup feature-[descriptor] dev
-git mnf feature-[descriptor] dev
 git push
 ```
 ### Step 6 - Remove the feature branch
